@@ -150,7 +150,7 @@ IronCopilot exposes a rich set of tools to the MCP client:
 
 ## 🛡️ License
 
-This project is licensed under the **ISC License**.
+© 2026 **Colorado Commercial Repairs LLC**. All Rights Reserved.
 
 ---
 
