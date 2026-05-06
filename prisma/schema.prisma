@@ -1,0 +1,293 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+// ============================================================
+// TECHNICAL DOCUMENTS & RAG
+// ============================================================
+
+model Document {
+  id           String   @id @default(cuid())
+  title        String
+  docType      String   @map("doc_type")
+  manufacturer String?
+  modelNumbers String[] @map("model_numbers")
+  sourceUrl    String?  @map("source_url")
+  fileName     String?  @map("file_name")
+  pageCount    Int?     @map("page_count")
+  contentHash  String?  @unique @map("content_hash")
+  tags         String[]
+  notes        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  chunks DocumentChunk[]
+  pages  DocumentPage[]
+
+  @@index([manufacturer])
+  @@index([docType])
+  @@map("documents")
+}
+
+model DocumentPage {
+  id         String   @id @default(cuid())
+  documentId String   @map("document_id")
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  pageNumber Int      @map("page_number")
+  imageUrl   String   @map("image_url")
+  width      Int?
+  height     Int?
+  byteSize   Int?     @map("byte_size")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@unique([documentId, pageNumber])
+  @@index([documentId])
+  @@map("document_pages")
+}
+
+model DocumentChunk {
+  id         String                      @id @default(cuid())
+  documentId String                      @map("document_id")
+  document   Document                    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  content    String
+  chunkIndex Int                         @map("chunk_index")
+  pageNumber Int?                        @map("page_number")
+  section    String?
+  embedding  Unsupported("vector(1536)")
+  tokenCount Int?                        @map("token_count")
+  createdAt  DateTime                    @default(now()) @map("created_at")
+
+  @@index([documentId])
+  @@map("document_chunks")
+}
+
+// ============================================================
+// REPAIR HISTORY
+// ============================================================
+
+model RepairRecord {
+  id              String    @id @default(cuid())
+  workOrderNumber String?   @map("work_order_number")
+  zohoWoId        String?   @map("zoho_wo_id")
+  equipmentId     String?   @map("equipment_id")
+  equipment       Equipment? @relation(fields: [equipmentId], references: [id])
+  manufacturer    String
+  modelNumber     String    @map("model_number")
+  serialNumber    String?   @map("serial_number")
+  equipmentType   String    @map("equipment_type")
+  customerName    String    @map("customer_name")
+  siteAddress     String?   @map("site_address")
+  reportedSymptom String    @map("reported_symptom")
+  diagnosticSteps String?   @map("diagnostic_steps")
+  rootCause       String    @map("root_cause")
+  failedComponent String?   @map("failed_component")
+  repairAction    String    @map("repair_action")
+  laborHours      Float?    @map("labor_hours")
+  outcome         String
+  techNotes       String?   @map("tech_notes")
+  tags            String[]
+  jobDate         DateTime  @map("job_date")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  embedding Unsupported("vector(1536)")?
+
+  partsUsed RepairPart[]
+
+  @@index([manufacturer, modelNumber])
+  @@index([equipmentType])
+  @@index([customerName])
+  @@index([jobDate])
+  @@map("repair_records")
+}
+
+model RepairPart {
+  id             String       @id @default(cuid())
+  repairRecordId String       @map("repair_record_id")
+  repairRecord   RepairRecord @relation(fields: [repairRecordId], references: [id], onDelete: Cascade)
+  partNumber     String       @map("part_number")
+  description    String
+  quantity       Int          @default(1)
+  unitCost       Float?       @map("unit_cost")
+  supplier       String?
+
+  @@map("repair_parts")
+}
+
+// ============================================================
+// PARTS CATALOG & CROSS-REFERENCE
+// ============================================================
+
+model Part {
+  id                String   @id @default(cuid())
+  partNumber        String   @unique @map("part_number")
+  manufacturer      String
+  description       String
+  category          String
+  specs             Json?
+  fitsModels        String[] @map("fits_models")
+  fitsEquipTypes    String[] @map("fits_equip_types")
+  preferredSupplier String?  @map("preferred_supplier")
+  estimatedCost     Float?   @map("estimated_cost")
+  leadTimeDays      Int?     @map("lead_time_days")
+  zohoItemId        String?  @map("zoho_item_id")
+  notes             String?
+  discontinued      Boolean  @default(false)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  crossRefs       PartCrossRef[] @relation("PrimaryPart")
+  crossRefTargets PartCrossRef[] @relation("AlternatePart")
+
+  @@index([manufacturer])
+  @@index([category])
+  @@map("parts")
+}
+
+model PartCrossRef {
+  id              String  @id @default(cuid())
+  primaryPartId   String  @map("primary_part_id")
+  primaryPart     Part    @relation("PrimaryPart", fields: [primaryPartId], references: [id])
+  alternatePartId String  @map("alternate_part_id")
+  alternatePart   Part    @relation("AlternatePart", fields: [alternatePartId], references: [id])
+  relationship    String
+  notes           String?
+  verified        Boolean @default(false)
+
+  @@unique([primaryPartId, alternatePartId])
+  @@map("part_cross_refs")
+}
+
+// ============================================================
+// EQUIPMENT REGISTRY (Install Base)
+// ============================================================
+
+model Equipment {
+  id               String    @id @default(cuid())
+  manufacturer     String
+  modelNumber      String    @map("model_number")
+  serialNumber     String?   @map("serial_number")
+  equipmentType    String    @map("equipment_type")
+  customerName     String    @map("customer_name")
+  siteName         String?   @map("site_name")
+  siteAddress      String?   @map("site_address")
+  zohoCompanyId    String?   @map("zoho_company_id")
+  zohoAssetId      String?   @map("zoho_asset_id")
+  refrigerantType  String?   @map("refrigerant_type")
+  refrigerantCharge String?  @map("refrigerant_charge")
+  electricalSpec   String?   @map("electrical_spec")
+  gasPressure      String?   @map("gas_pressure")
+  btuRating        String?   @map("btu_rating")
+  installDate      DateTime? @map("install_date")
+  warrantyExpires  DateTime? @map("warranty_expires")
+  lastServiceDate  DateTime? @map("last_service_date")
+  condition        String?
+  accessNotes      String?   @map("access_notes")
+  knownIssues      String?   @map("known_issues")
+  tags             String[]
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  repairRecords RepairRecord[]
+
+  @@index([customerName])
+  @@index([manufacturer, modelNumber])
+  @@index([equipmentType])
+  @@map("equipment")
+}
+
+// ============================================================
+// DIAGNOSTIC PROCEDURES
+// ============================================================
+
+model DiagnosticProcedure {
+  id             String   @id @default(cuid())
+  title          String
+  manufacturer   String?
+  modelNumbers   String[] @map("model_numbers")
+  equipmentType  String   @map("equipment_type")
+  symptom        String
+  steps          Json
+  requiredTools  String[] @map("required_tools")
+  safetyWarnings String[] @map("safety_warnings")
+  estimatedTime  String?  @map("estimated_time")
+  tags           String[]
+  notes          String?
+
+  embedding Unsupported("vector(1536)")?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([equipmentType])
+  @@index([symptom])
+  @@map("diagnostic_procedures")
+}
+
+// ============================================================
+// REFRIGERANT & SPECIFICATION REFERENCE
+// ============================================================
+
+model RefrigerantData {
+  id           String   @id @default(cuid())
+  refrigerant  String   @unique
+  chemicalName String?  @map("chemical_name")
+  type         String
+  gwp          Int?
+  ozone        Float?
+  flammability String?
+  safetyGroup  String?  @map("safety_group")
+  ptData       Json     @map("pt_data")
+  chargeLimit  String?  @map("charge_limit")
+  safetyNotes  String[] @map("safety_notes")
+  epaRegulations String? @map("epa_regulations")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("refrigerant_data")
+}
+
+model EquipmentSpec {
+  id               String   @id @default(cuid())
+  manufacturer     String
+  modelNumber      String   @map("model_number")
+  equipmentType    String   @map("equipment_type")
+  voltage          String?
+  phase            String?
+  hertz            String?
+  fla              String?
+  lra              String?
+  mca              String?
+  mopd             String?
+  gasType          String?  @map("gas_type")
+  gasBtuInput      String?  @map("gas_btu_input")
+  manifoldPressure String?  @map("manifold_pressure")
+  orificeSize      String?  @map("orifice_size")
+  refrigerantType  String?  @map("refrigerant_type")
+  factoryCharge    String?  @map("factory_charge")
+  compressorModel  String?  @map("compressor_model")
+  compressorHp     String?  @map("compressor_hp")
+  metering         String?
+  suctionPressure  String?  @map("suction_pressure")
+  headPressure     String?  @map("head_pressure")
+  superheat        String?
+  subcool          String?
+  dimensions       String?
+  weight           String?
+  connectionSizes  Json?    @map("connection_sizes")
+  notes            String?
+  tags             String[]
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([manufacturer, modelNumber])
+  @@index([equipmentType])
+  @@map("equipment_specs")
+}

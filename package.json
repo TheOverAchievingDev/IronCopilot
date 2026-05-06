@@ -1,0 +1,42 @@
+{
+  "name": "ironcopilot-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for commercial equipment technician knowledge base — manuals, repair history, parts, diagnostics, and specs",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx --watch src/index.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy"
+  },
+  "keywords": [
+    "mcp",
+    "field-service",
+    "technician",
+    "knowledge-base",
+    "rag"
+  ],
+  "author": "Colorado Commercial Repairs LLC",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1037.0",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@prisma/client": "^6.5.0",
+    "express": "^4.21.2",
+    "multer": "^2.1.1",
+    "openai": "^4.85.0",
+    "pdf-parse": "^2.4.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^22.13.10",
+    "@types/pdf-parse": "^1.1.5",
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

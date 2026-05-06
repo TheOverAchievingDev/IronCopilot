@@ -1,0 +1,66 @@
+[
+  {
+    "filePath": "./manuals/pitco-ssh55-ssh75-service.pdf",
+    "title": "Pitco Solstice/Solstice Supreme SSH Series Service Manual (L22-345)",
+    "manufacturer": "Pitco",
+    "docType": "manual",
+    "modelNumbers": ["SSH55", "SSH75", "SG14", "SG18"],
+    "tags": ["fryer", "gas", "floor-model", "solstice", "service-manual"]
+  },
+  {
+    "filePath": "./manuals/hobart-hl600-iom.pdf",
+    "title": "Hobart HL600/HL662/HL800/HL1400 Legacy Mixer Installation & Operation Manual",
+    "manufacturer": "Hobart",
+    "docType": "manual",
+    "modelNumbers": ["HL600", "HL662", "HL800", "HL1400"],
+    "tags": ["mixer", "floor-model", "legacy", "installation", "operation"]
+  },
+  {
+    "filePath": "./manuals/avantco-vac-open-chiller.pdf",
+    "title": "Avantco Horizontal Open Air Merchandiser Manual (193HAC Series)",
+    "manufacturer": "Avantco",
+    "docType": "manual",
+    "modelNumbers": ["193HAC28B", "193HAC36B", "193HAC48B"],
+    "tags": ["open-chiller", "merchandiser", "R-290", "refrigeration", "installation"]
+  },
+  {
+    "filePath": "./manuals/hobart-sr24h-iom.pdf",
+    "title": "Hobart SR24 Series Dishwasher Installation, Operation & Maintenance Manual",
+    "manufacturer": "Hobart",
+    "docType": "manual",
+    "modelNumbers": ["SR24H", "SR24C"],
+    "tags": ["dishwasher", "warewash", "installation", "operation", "maintenance"]
+  },
+  {
+    "filePath": "./manuals/hoshizaki-km660-service.pdf",
+    "title": "Hoshizaki KM-350/520/660 Modular Ice Machine Service Manual (J Series)",
+    "manufacturer": "Hoshizaki",
+    "docType": "manual",
+    "modelNumbers": ["KM-350MAJ", "KM-520MAJ", "KM-660MAJ"],
+    "tags": ["ice-machine", "modular", "crescent-cube", "service-manual"]
+  },
+  {
+    "filePath": "./manuals/scotsman-c0530-service.pdf",
+    "title": "Scotsman Prodigy Series Modular Cuber Technical Service Manual",
+    "manufacturer": "Scotsman",
+    "docType": "manual",
+    "modelNumbers": ["C0330", "C0530", "C0630", "C0830", "C1030"],
+    "tags": ["ice-machine", "modular", "prodigy", "service-manual", "cube-ice"]
+  },
+  {
+    "filePath": "./manuals/true-t-series-service.pdf",
+    "title": "True Refrigerator & Freezer Technical Service Manual",
+    "manufacturer": "True",
+    "docType": "manual",
+    "modelNumbers": ["T-49", "T-23", "T-72", "T-35", "GDM"],
+    "tags": ["reach-in", "refrigerator", "freezer", "service-manual"]
+  },
+  {
+    "filePath": "./manuals/manitowoc-indigo-nxt-service.pdf",
+    "title": "Manitowoc Indigo NXT Series Ice Machine Technician's Handbook",
+    "manufacturer": "Manitowoc",
+    "docType": "manual",
+    "modelNumbers": ["IYT0420", "IYT0620", "IYT0900", "IYT1500", "IDT0420", "IDT0620", "IDT0900", "IDT1500"],
+    "tags": ["ice-machine", "modular", "indigo-nxt", "service-manual", "technician-handbook"]
+  }
+]

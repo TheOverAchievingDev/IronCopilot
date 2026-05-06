@@ -1,0 +1,34 @@
+[
+  {
+    "filePath": "./manuals/pitco-ssh55-service.pdf",
+    "title": "Pitco SSH55/SSH75 Service Manual",
+    "manufacturer": "Pitco",
+    "docType": "manual",
+    "modelNumbers": ["SSH55", "SSH75"],
+    "tags": ["fryer", "gas", "floor-model"]
+  },
+  {
+    "filePath": "./manuals/royal-rft50-service.pdf",
+    "title": "Royal Range RFT-50 Service Manual",
+    "manufacturer": "Royal Range",
+    "docType": "manual",
+    "modelNumbers": ["RFT-50"],
+    "tags": ["fryer", "gas", "floor-model"]
+  },
+  {
+    "filePath": "./manuals/hobart-hl600-service.pdf",
+    "title": "Hobart HL600 Mixer Service Manual",
+    "manufacturer": "Hobart",
+    "docType": "manual",
+    "modelNumbers": ["HL600"],
+    "tags": ["mixer", "floor-model"]
+  },
+  {
+    "filePath": "./manuals/hoshizaki-km660-service.pdf",
+    "title": "Hoshizaki KM-660/KM-901 Ice Machine Service Manual",
+    "manufacturer": "Hoshizaki",
+    "docType": "manual",
+    "modelNumbers": ["KM-660", "KM-901"],
+    "tags": ["ice-machine", "commercial"]
+  }
+]

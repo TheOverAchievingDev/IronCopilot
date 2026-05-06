@@ -1,0 +1,11 @@
+[build]
+builder = "nixpacks"
+buildCommand = "npx prisma generate && npx tsc"
+nixpacksConfigPath = "nixpacks.toml"
+
+[deploy]
+startCommand = "npx prisma migrate deploy && node dist/index.js"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3
